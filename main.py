@@ -1,3 +1,5 @@
+import vfs
+
 COMMANDS = {}
 
 def command(name, help_text):
@@ -14,6 +16,36 @@ def help_cmd(args):
 @command("exit", "Close Mashell")
 def exit_cmd(args):
     raise SystemExit
+
+@command("ls", "List files in the current folder")
+def ls_cmd(args):
+    path = args[0] if args else "."
+    node = vfs.get(path)
+    if node is None:
+        print(f"ls: {path}: No such file or directory")
+        return
+    if node["type"] == "file":
+        print(path)
+        return
+    names = []
+    for name, child in sorted(node["children"].items()):
+        if child["type"] == "dir":
+            name += "/"
+            names.append(name)
+        else:
+            names.append(name)
+    print("  ".join(names))
+
+@command("mkdir", "Create a new folder")
+def mkdir_cmd(args):
+    if not args:
+        print("mkdir: missing folder name")
+        return
+    for path in args:
+        try:
+            vfs.mkdir(path)
+        except vfs.FSError as e:
+            print(f"mkdir: {e}")    
 
 def main():
     print("Welcome to Mashell! Type 'help' to see commands.")
