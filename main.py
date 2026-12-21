@@ -47,7 +47,31 @@ def mkdir_cmd(args):
         except vfs.FSError as e:
             print(f"mkdir: {e}")    
 
+@command("touch", "Create an empty file")
+def touch_cmd(args):
+    if not args:
+        print("touch: missing file name")
+        return
+    for path in args:
+        try:
+            vfs.touch(path)
+        except vfs.FSError as e:
+            print(f"touch: {e}")
+
+@command("cat", "Show what's inside a file")
+def cat_cmd(args):
+    if not args:
+        print("cat: missing file name")
+        return
+    for path in args:
+        try:
+            print(vfs.read(path), end="")
+        except vfs.FSError as e:
+            print(f"cat: {e}")
+
 def main():
+
+    vfs.load()
     print("Welcome to Mashell! Type 'help' to see commands.")
     while True:
         try:

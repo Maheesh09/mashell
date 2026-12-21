@@ -1,4 +1,8 @@
+import json
+import os
+
 HOME = "/home/guest"   # the folder Mashell starts in
+SAVE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mashell_disk.json")
 
 ROOT = {"type": "dir", "children": {
     "home": {"type": "dir", "children": {
@@ -44,13 +48,55 @@ def get(path):
     return node
 
 
-def mkdir(path):
+def parent_of(path):
 
     full = resolve(path)
     parent_path, name = full.rsplit("/", 1)
     parent = get(parent_path or "/")
     if parent is None or parent["type"] != "dir":
         raise FSError(f"{path}: the folder it goes in doesn't exist")
+    if not name:
+        raise FSError(f"{path}: can't create the top folder")
+    return parent, name
+
+
+def mkdir(path):
+
+    parent, name = parent_of(path)
     if name in parent["children"]:
         raise FSError(f"{path}: already exists")
     parent["children"][name] = {"type": "dir", "children": {}}
+    save()
+
+
+def touch(path):
+
+    parent, name = parent_of(path)
+    if name not in parent["children"]:
+        parent["children"][name] = {"type": "file", "content": ""}
+        save()
+
+
+def read(path):
+
+    node = get(path)
+    if node is None:
+        raise FSError(f"{path}: No such file")
+    if node["type"] == "dir":
+        raise FSError(f"{path}: is a folder, not a file")
+    return node["content"]
+
+
+def save():
+
+    with open(SAVE_FILE, "w", encoding="utf-8") as f:
+        json.dump(ROOT, f, indent=2)
+
+
+def load():
+
+    if os.path.exists(SAVE_FILE):
+        with open(SAVE_FILE, encoding="utf-8") as f:
+            saved = json.load(f)
+        ROOT.clear()          # empty the dictionary in place...
+        ROOT.update(saved)    # ...and fill it with the saved one
