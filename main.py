@@ -1,5 +1,6 @@
 import vfs
 import download
+import moxyai
 
 COMMANDS = {}
 
@@ -77,6 +78,14 @@ def download_cmd(args):
         return
     name = args[0].rstrip("/").split("/")[-1]
     download.download(name)
+
+@command("moxyai", "Ask MoxyAI a question")
+def moxyai_cmd(args):
+    if not args:
+        moxyai.chat()
+        return
+    question = " ".join(args)
+    moxyai.ask(question)
 
 def main():
 
