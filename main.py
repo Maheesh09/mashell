@@ -1,4 +1,5 @@
 import vfs
+import download
 
 COMMANDS = {}
 
@@ -69,6 +70,14 @@ def cat_cmd(args):
         except vfs.FSError as e:
             print(f"cat: {e}")
 
+@command("download", "Pretend to download a file")
+def download_cmd(args):
+    if not args:
+        print("download: missing file name")
+        return
+    name = args[0].rstrip("/").split("/")[-1]
+    download.download(name)
+
 def main():
 
     vfs.load()
@@ -83,7 +92,10 @@ def main():
             continue
         name, *args = line.split()
         if name in COMMANDS:
-            COMMANDS[name][0](args)
+            try:
+                COMMANDS[name][0](args)
+            except KeyboardInterrupt:
+                print("\n^C Stopped")    
         else:
             print(f"{name}: command not found")
 

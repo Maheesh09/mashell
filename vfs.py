@@ -76,6 +76,14 @@ def touch(path):
         parent["children"][name] = {"type": "file", "content": ""}
         save()
 
+def write(path, content):
+
+    parent, name = parent_of(path)
+    old = parent["children"].get(name)
+    if old is not None and old["type"] == "dir":
+        raise FSError(f"{path}: is a folder, not a file")
+    parent["children"][name] = {"type": "file", "content": content}
+    save()
 
 def read(path):
 
