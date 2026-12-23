@@ -1,6 +1,8 @@
 import vfs
 import download
 import moxyai
+import logo
+from colors import paint, GREEN, BOLD, RED, VIOLET
 
 COMMANDS = {}
 
@@ -90,10 +92,11 @@ def moxyai_cmd(args):
 def main():
 
     vfs.load()
-    print("Welcome to Mashell! Type 'help' to see commands.")
+    logo.print_banner()
+    prompt = paint("guest@mashell:~$ ", GREEN + BOLD) + ":" + paint("~", VIOLET) + "$ "
     while True:
         try:
-            line = input("guest@mashell:~$ ").strip()
+            line = input(prompt)
         except (KeyboardInterrupt, EOFError):
             print()
             break
@@ -106,7 +109,7 @@ def main():
             except KeyboardInterrupt:
                 print("\n^C Stopped")    
         else:
-            print(f"{name}: command not found")
+            print(paint(f"{name}: command not found", RED))
 
 if __name__ == "__main__":
     main()
