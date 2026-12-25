@@ -136,6 +136,10 @@ def rm_cmd(args):
         except vfs.FSError as e:
             print(f"rm: {e}")
 
+@command("mozkit", "Show the MozKit logo and info")
+def mozkit_cmd(args):
+    logo.print_mozkit()
+
 def main():
     vfs.load()
     logo.print_banner()

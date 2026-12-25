@@ -17,6 +17,8 @@ def rgb(r, g, b):
 
 VIOLET = rgb(139, 92, 246)
 CYAN = rgb(34, 211, 238)
+WHITE = rgb(255, 255, 255)
+ORANGE = rgb(255, 113, 57)
 
 
 def paint(text, colour):

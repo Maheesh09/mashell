@@ -1,5 +1,5 @@
 
-from colors import rgb, paint, BOLD, GREY, CYAN
+from colors import rgb, paint, BOLD, GREY, CYAN, WHITE, ORANGE
 
 MASHELL = [
     "███╗   ███╗ █████╗ ███████╗██╗  ██╗███████╗██╗     ██╗     ",
@@ -26,4 +26,30 @@ def print_banner():
     print("Welcome to " + paint("Mashell v1.0", BOLD + CYAN) + ", a custom terminal written in Python.")
     print(paint("Type ", GREY) + paint("help", CYAN) + paint(" to see commands. Try ", GREY)
           + paint("moxyai", CYAN) + paint(" or ", GREY) + paint("download firefox.exe", CYAN) + paint(".", GREY))
+    print()
+
+
+MOZKIT_SPLIT = 50
+MOZKIT = [
+    "██████  ██████  ███████ ███████  ███████████████  ████     ██████  ████  ████ ████ ████",
+    "██████  ██████  ███████ ███████  ███████████████  ████   ██████    ████  ████ ████ ████",
+    "█  ████  █████  ████       ████          ███████  ████  █████      ████       ████",
+    "██  ████  ████  ████       ████      ███████      ████ ████        ████       ████",
+    "███  ███  ████  ████       ████   ██████          ████  █████      ████       ████",
+    "████  █   ████  ███████ ███████  ███████████████  ████   ██████    ████       ████",
+    "████      ████  ███████ ███████  ███████████████  ████     ██████  ████       ████",
+]
+
+
+def print_mozkit():
+    print()
+    for line in MOZKIT:
+        print(paint(line[:MOZKIT_SPLIT], WHITE) + paint(line[MOZKIT_SPLIT:], ORANGE))
+    print()
+    print(paint("MozKit", BOLD + ORANGE) + " by SLIIT Mozilla")
+    print("Run setup scripts and configure your environment entirely from your keyboard,")
+    print("wrapped in a beautiful terminal interface. A single Go binary with scripts in TOML files.")
+    print()
+    print(paint("Repo:    ", GREY) + paint("https://github.com/Mozilla-Campus-Club-of-SLIIT/mozkit", CYAN))
+    print(paint("Website: ", GREY) + paint("https://sliitmozilla.org", CYAN))
     print()
