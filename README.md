@@ -2,9 +2,9 @@
 
 **Mashell** is a custom terminal written in Python, made for the SLIIT Mozilla Monthly Coding Challenge (December 2026, theme: *Custom Terminal*).
 
-It has its own pretend file system, a fake downloader with a live progress bar, a small AI helper called **MoxyAI**, and a tribute to SLIIT Mozilla's **MozKit**. It runs in the browser (no install) and in a normal terminal.
+It has its own pretend file system, a fake downloader with a live progress bar, a small AI helper called **MoxyAI** and a tribute to SLIIT Mozilla's **MozKit**. It runs in the browser (no install) and in a normal terminal.
 
-**Play it in your browser:** https://YOUR-NAME.itch.io/mashell
+**Play it in your browser:** https://maheesh.itch.io/mashell
 
 ## Commands
 
@@ -48,7 +48,7 @@ You need Python 3.10 or newer. No packages to install.
 ## What I learned
 
 - How a shell works: read a line, split it into a command and arguments, look the command up, run it.
-- Python decorators, and storing functions in a dictionary.
+- Python decorators and storing functions in a dictionary.
 - Building a file system out of nested dictionaries, resolving paths like `..` and `.`, and saving it as JSON.
 - Why `global` is needed to change a module variable from inside a function (`cd`).
 - Terminal tricks: `\r`, `end=""`, `flush=True`, and ANSI colour codes.
