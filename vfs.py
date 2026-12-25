@@ -87,12 +87,14 @@ def write(path, content):
     save()
 
 def rm(path, recursive=False):
-    """Delete a file. Folders need recursive=True (rm -r)."""
+
     node = get(path)
     if node is None:
         raise FSError(f"{path}: No such file or folder")
-    if resolve(path) in ("/", HOME):
-        raise FSError(f"{path}: too important to delete")
+    target = resolve(path)
+    for keep in (HOME, CWD):
+        if target == "/" or keep == target or keep.startswith(target + "/"):
+            raise FSError(f"{path}: can't delete this, Mashell needs it")
     if node["type"] == "dir" and not recursive:
         raise FSError(f"{path}: is a folder (use rm -r)")
     parent, name = parent_of(path)
