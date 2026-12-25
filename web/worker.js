@@ -35,7 +35,7 @@ onmessage = async (event) => {
 
 
   for (const name of PYTHON_FILES) {
-    const code = await (await fetch("../" + name)).text();
+    const code = await (await fetch("../" + name, { cache: "no-store" })).text();
     pyodide.FS.writeFile(name, code);
   }
 
