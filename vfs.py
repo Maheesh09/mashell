@@ -2,6 +2,7 @@ import json
 import os
 
 HOME = "/home/guest"   # the folder Mashell starts in
+CWD = HOME
 SAVE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mashell_disk.json")
 
 ROOT = {"type": "dir", "children": {
@@ -24,7 +25,7 @@ def resolve(path):
     if path.startswith("/"):
         parts = []                          # absolute path: start from the top
     else:
-        parts = HOME.strip("/").split("/")  # relative path: start from HOME
+        parts = CWD.strip("/").split("/")  # relative path
     for part in path.split("/"):
         if part in ("", "."):
             continue                        # skip "//" and "." (this folder)
@@ -85,6 +86,35 @@ def write(path, content):
     parent["children"][name] = {"type": "file", "content": content}
     save()
 
+def rm(path, recursive=False):
+    """Delete a file. Folders need recursive=True (rm -r)."""
+    node = get(path)
+    if node is None:
+        raise FSError(f"{path}: No such file or folder")
+    if resolve(path) in ("/", HOME):
+        raise FSError(f"{path}: too important to delete")
+    if node["type"] == "dir" and not recursive:
+        raise FSError(f"{path}: is a folder (use rm -r)")
+    parent, name = parent_of(path)
+    del parent["children"][name]
+    save()
+
+def cd(path):
+
+    global CWD
+    node = get(path)
+    if node is None:
+        raise FSError(f"{path}: No such folder")
+    if node["type"] != "dir":
+        raise FSError(f"{path}: is a file, not a folder")
+    CWD = resolve(path)
+
+def short(path):
+
+    if path == HOME or path.startswith(HOME + "/"):
+        return "~" + path[len(HOME):]
+    return path
+
 def read(path):
 
     node = get(path)
@@ -106,5 +136,5 @@ def load():
     if os.path.exists(SAVE_FILE):
         with open(SAVE_FILE, encoding="utf-8") as f:
             saved = json.load(f)
-        ROOT.clear()          # empty the dictionary in place...
-        ROOT.update(saved)    # ...and fill it with the saved one
+        ROOT.clear()         
+        ROOT.update(saved)   

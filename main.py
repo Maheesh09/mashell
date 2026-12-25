@@ -3,8 +3,10 @@ import download
 import moxyai
 import logo
 from colors import paint, GREEN, BOLD, RED, VIOLET
+from datetime import datetime
 
 COMMANDS = {}
+HISTORY = []
 
 def command(name, help_text):
     def wrap(func):
@@ -89,25 +91,70 @@ def moxyai_cmd(args):
     question = " ".join(args)
     moxyai.ask(question)
 
-def main():
+@command("clear", "Clear the screen")
+def clear_cmd(args):
+    print("\033[2J\033[H", end="")
 
+@command("echo", "Print some text")
+def echo_cmd(args):
+    print(" ".join(args))
+
+@command("date", "Show today's date and time")
+def date_cmd(args):
+    print(datetime.now().strftime("%A, %d %B %Y  %I:%M %p"))
+
+@command("history", "Show the commands you typed")
+def history_cmd(args):
+    for number, line in enumerate(HISTORY, start=1):
+        print(f"{number:4}  {line}")
+
+@command("whoami", "Show your user name")
+def whoami_cmd(args):
+    print("guest")
+
+@command("pwd", "Show which folder you are in")
+def pwd_cmd(args):
+    print(vfs.CWD)
+
+@command("cd", "Move into another folder")
+def cd_cmd(args):
+    try:
+        vfs.cd(args[0] if args else vfs.HOME)
+    except vfs.FSError as e:
+        print(f"cd: {e}")
+
+@command("rm", "Delete a file (rm -r for a folder)")
+def rm_cmd(args):
+    recursive = "-r" in args
+    paths = [a for a in args if a != "-r"]
+    if not paths:
+        print("rm: missing file name")
+        return
+    for path in paths:
+        try:
+            vfs.rm(path, recursive)
+        except vfs.FSError as e:
+            print(f"rm: {e}")
+
+def main():
     vfs.load()
     logo.print_banner()
-    prompt = paint("guest@mashell:~$ ", GREEN + BOLD) + ":" + paint("~", VIOLET) + "$ "
     while True:
+        prompt = paint("guest@mashell", GREEN + BOLD) + ":" + paint(vfs.short(vfs.CWD), VIOLET) + "$ "
         try:
-            line = input(prompt)
+            line = input(prompt).strip()
         except (KeyboardInterrupt, EOFError):
             print()
             break
         if not line:
             continue
+        HISTORY.append(line)
         name, *args = line.split()
         if name in COMMANDS:
             try:
                 COMMANDS[name][0](args)
             except KeyboardInterrupt:
-                print("\n^C Stopped")    
+                print("\n^C Stopped")
         else:
             print(paint(f"{name}: command not found", RED))
 

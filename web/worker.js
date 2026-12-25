@@ -5,9 +5,13 @@ const PYTHON_FILES = ["main.py", "vfs.py", "download.py", "moxyai.py", "colors.p
 
 onmessage = async (event) => {
   const { control, lineBytes, interrupt } = event.data;
-  const pyodide = await loadPyodide({ indexURL: new URL("./pyodide/", import.meta.url).href });
+  const offset = new Date().getTimezoneOffset();
+  const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
+  const minutes = String(Math.abs(offset) % 60).padStart(2, "0");
+  const TZ = `LOCAL${offset <= 0 ? "-" : "+"}${hours}:${minutes}`;
+  const pyodide = await loadPyodide({ indexURL: new URL("./pyodide/", import.meta.url).href, env: { TZ } });
 
-  // print() -> send the text to the page
+
   const decoder = new TextDecoder();
   const write = (bytes) => {
     postMessage({ type: "out", text: decoder.decode(bytes, { stream: true }) });
@@ -16,7 +20,7 @@ onmessage = async (event) => {
   pyodide.setStdout({ write });
   pyodide.setStderr({ write });
 
-  // input() -> ask the page for a line, then sleep until the user presses Enter
+
   pyodide.setStdin({
     stdin: () => {
       Atomics.store(control, 0, 0);
@@ -26,10 +30,10 @@ onmessage = async (event) => {
     },
   });
 
-  // Ctrl+C -> Python raises KeyboardInterrupt
+
   pyodide.setInterruptBuffer(interrupt);
 
-  // copy the .py files into Python's own (pretend) disk
+
   for (const name of PYTHON_FILES) {
     const code = await (await fetch("../" + name)).text();
     pyodide.FS.writeFile(name, code);
